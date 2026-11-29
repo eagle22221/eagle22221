@@ -1,27 +1,18 @@
-<!-- Windows Sandbox config for testing victory.exe.
-     1. Make C:\VictoryTest on your PC and put victory.exe in it (your game dump is optional, see the notes).
-     2. Double-click this file. Everything inside the sandbox is deleted when you close its window.
-     The folder is shared read-only, so nothing in the sandbox can change the files on your PC. -->
+<!-- Windows Sandbox config for testing victory.exe. Nothing needs to be on your PC first.
+     Double-click this file: the sandbox downloads victory.exe (latest release, v2026.11.28.03) inside itself,
+     checks its SHA-256 and deletes it if it does not match. Everything inside is deleted when you close the window.
+     No folder of your PC is shared with the sandbox. -->
 <Configuration>
   <!-- Graphics card access: needed for the game window to start at all. Set to Disable for the safest test. -->
   <VGpu>Enable</VGpu>
-  <!-- Internet: Enable to watch the first-start download prompts (NVIDIA / AMD / Microsoft files).
-       Set to Disable to check that it does nothing on its own without a network. -->
+  <!-- Internet is needed for the download, and to watch the first-start prompts (NVIDIA / AMD / Microsoft files). -->
   <Networking>Enable</Networking>
   <ClipboardRedirection>Disable</ClipboardRedirection>
   <PrinterRedirection>Disable</PrinterRedirection>
   <AudioInput>Disable</AudioInput>
   <VideoInput>Disable</VideoInput>
   <ProtectedClient>Enable</ProtectedClient>
-  <MappedFolders>
-    <MappedFolder>
-      <HostFolder>C:\VictoryTest</HostFolder>
-      <SandboxFolder>C:\VictoryTest</SandboxFolder>
-      <ReadOnly>true</ReadOnly>
-    </MappedFolder>
-  </MappedFolders>
   <LogonCommand>
-    <!-- Opens a PowerShell window that prints the file's SHA-256, so you can compare it before running anything. -->
-    <Command>powershell.exe -NoExit -Command "Get-FileHash C:\VictoryTest\victory.exe -Algorithm SHA256 | Format-List; Write-Host 'Latest release (v2026.11.28.03) should be 1039C044BBB67760323F3ABFF7D17B924997C82C09A3ED5834EEDB2E11528D8F'"</Command>
+    <Command>powershell.exe -NoExit -ExecutionPolicy Bypass -Command "$d='C:\VictoryTest'; New-Item -ItemType Directory -Force $d | Out-Null; $f=Join-Path $d 'victory.exe'; Write-Host 'Downloading victory.exe v2026.11.28.03 from github.com/trustno1-coder ...'; curl.exe -L --fail -o $f 'https://github.com/trustno1-coder/VIctory-NVIDIA/releases/download/v2026.11.28.03/victory.exe'; $h=(Get-FileHash $f -Algorithm SHA256).Hash; if ($h -ne '1039C044BBB67760323F3ABFF7D17B924997C82C09A3ED5834EEDB2E11528D8F') { Remove-Item $f -Force; Write-Host ('SHA-256 MISMATCH (' + $h + '): deleted, do not run it.') -ForegroundColor Red } else { Write-Host 'SHA-256 matches the scanned release. It is in C:\VictoryTest.' -ForegroundColor Green; explorer.exe $d }"</Command>
   </LogonCommand>
 </Configuration>
