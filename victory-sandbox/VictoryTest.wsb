@@ -1,0 +1,27 @@
+<!-- Windows Sandbox config for testing victory.exe.
+     1. Make C:\VictoryTest on your PC and put victory.exe in it (your game dump is optional, see the notes).
+     2. Double-click this file. Everything inside the sandbox is deleted when you close its window.
+     The folder is shared read-only, so nothing in the sandbox can change the files on your PC. -->
+<Configuration>
+  <!-- Graphics card access: needed for the game window to start at all. Set to Disable for the safest test. -->
+  <VGpu>Enable</VGpu>
+  <!-- Internet: Enable to watch the first-start download prompts (NVIDIA / AMD / Microsoft files).
+       Set to Disable to check that it does nothing on its own without a network. -->
+  <Networking>Enable</Networking>
+  <ClipboardRedirection>Disable</ClipboardRedirection>
+  <PrinterRedirection>Disable</PrinterRedirection>
+  <AudioInput>Disable</AudioInput>
+  <VideoInput>Disable</VideoInput>
+  <ProtectedClient>Enable</ProtectedClient>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>C:\VictoryTest</HostFolder>
+      <SandboxFolder>C:\VictoryTest</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <!-- Opens a PowerShell window that prints the file's SHA-256, so you can compare it before running anything. -->
+    <Command>powershell.exe -NoExit -Command "Get-FileHash C:\VictoryTest\victory.exe -Algorithm SHA256 | Format-List; Write-Host 'Latest release (v2026.11.28.03) should be 1039C044BBB67760323F3ABFF7D17B924997C82C09A3ED5834EEDB2E11528D8F'"</Command>
+  </LogonCommand>
+</Configuration>
